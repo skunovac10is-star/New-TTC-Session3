@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TTC Session 3 — Player Roster</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:   #0d1b2a;
+    --teal:   #1a6b7c;
+    --green:  #1e7c4a;
+    --gold:   #c17f24;
+    --purple: #5c3d8f;
+    --red:    #b5292b;
+    --slate:  #2c3e50;
+    --muted:  #7f8c8d;
+    --bg:     #f5f4f0;
+    --card:   #ffffff;
+    --border: #e0ddd6;
+    --text:   #1a1a1a;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--navy);
+    padding: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 48px 32px 40px;
+    position: relative;
+    z-index: 2;
+  }
+  .header-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 12px;
+  }
+  header h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 8vw, 96px);
+    color: #fff;
+    line-height: 0.9;
+    letter-spacing: 2px;
+  }
+  header h1 span { color: #4ecdc4; }
+  .header-meta {
+    display: flex;
+    gap: 32px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .meta-stat .num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    color: #4ecdc4;
+    line-height: 1;
+  }
+  .meta-stat .lbl {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+  }
+  .header-bg-text {
+    position: absolute;
+    right: -20px;
+    top: -10px;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 220px;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+    z-index: 1;
+    user-select: none;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .controls-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 32px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .search-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 200px;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+  }
+  input[type="search"] {
+    width: 100%;
+    padding: 9px 12px 9px 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="search"]:focus { border-color: var(--teal); }
+
+  .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    background: var(--bg);
+    color: var(--slate);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .filter-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .filter-btn.day-mon.active  { background: var(--navy);   border-color: var(--navy); }
+  .filter-btn.day-wed.active  { background: var(--green);  border-color: var(--green); }
+  .filter-btn.day-fri.active  { background: var(--gold);   border-color: var(--gold); }
+  .filter-btn.day-sat.active  { background: var(--purple); border-color: var(--purple); }
+  .filter-btn.gen-m.active    { background: var(--teal);   border-color: var(--teal); }
+  .filter-btn.gen-f.active    { background: #c96b8a;       border-color: #c96b8a; }
+
+  select {
+    padding: 7px 28px 7px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--slate);
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237f8c8d' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+  }
+  select:focus { border-color: var(--teal); }
+
+  .result-count {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 32px 0;
+    display: flex;
+    gap: 4px;
+    border-bottom: 2px solid var(--border);
+  }
+  .tab-btn {
+    padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    border: none;
+    background: none;
+    cursor: pointer;
+    color: var(--muted);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.15s;
+    border-radius: 6px 6px 0 0;
+  }
+  .tab-btn:hover { color: var(--navy); background: rgba(0,0,0,0.03); }
+  .tab-btn.active { color: var(--navy); border-bottom-color: var(--navy); font-weight: 600; }
+
+  /* ── MAIN ── */
+  main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 32px 64px;
+  }
+
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  thead th {
+    background: var(--navy);
+    color: rgba(255,255,255,0.85);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 13px 16px;
+    text-align: left;
+    cursor: pointer;
+    user-select: none;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  thead th:hover { background: #1a2f45; }
+  thead th.sorted-asc::after  { content: ' ↑'; color: #4ecdc4; }
+  thead th.sorted-desc::after { content: ' ↓'; color: #4ecdc4; }
+
+  tbody tr { transition: background 0.1s; }
+  tbody tr:nth-child(even) { background: #fafaf8; }
+  tbody tr:hover { background: #f0f7f9; }
+  tbody tr.hidden { display: none; }
+
+  td { padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .td-name { font-weight: 600; color: var(--navy); }
+  .td-num  { font-family: 'DM Mono', monospace; font-size: 13px; }
+  .td-utr  { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 600; }
+
+  .utr-bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .utr-bar {
+    flex: 1;
+    height: 5px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    min-width: 40px;
+    max-width: 80px;
+  }
+  .utr-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #1a6b7c, #4ecdc4);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .badge-m    { background: #e8f4f8; color: var(--teal); }
+  .badge-f    { background: #fce8f0; color: #c96b8a; }
+  .badge-unk  { background: #f0f0f0; color: var(--muted); }
+
+  .day-tag {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin: 1px 2px;
+    letter-spacing: 0.3px;
+  }
+  .tag-mon { background: #e8edf5; color: var(--navy); }
+  .tag-wed { background: #e8f5ee; color: var(--green); }
+  .tag-fri { background: #fdf4e4; color: var(--gold); }
+  .tag-sat { background: #f0eaf8; color: var(--purple); }
+
+  .no-utr { color: var(--muted); font-style: italic; font-size: 12px; }
+
+  /* ── BY DAY ── */
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .day-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .day-card-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .day-card-header h3 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    color: #fff;
+  }
+  .day-card-header .count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+  .hdr-mon { background: var(--navy); }
+  .hdr-wed { background: var(--green); }
+  .hdr-fri { background: var(--gold); }
+  .hdr-sat { background: var(--purple); }
+
+  .day-player-list { padding: 8px 0; }
+  .day-player-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    transition: background 0.1s;
+  }
+  .day-player-row:last-child { border-bottom: none; }
+  .day-player-row:hover { background: #f8f8f6; }
+  .day-player-name { font-weight: 500; }
+  .day-player-utr  { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--teal); font-weight: 600; }
+
+  /* ── BY GENDER ── */
+  .gender-section { margin-bottom: 32px; }
+  .gender-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .gender-header h2 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 28px;
+    letter-spacing: 1px;
+  }
+  .gender-header h2.male   { color: var(--teal); }
+  .gender-header h2.female { color: #c96b8a; }
+  .gender-header h2.unk    { color: var(--muted); }
+  .gender-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── STATS DASHBOARD ── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .stat-card .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--navy);
+  }
+  .stat-card .stat-label {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .stat-card.accent-teal .stat-num   { color: var(--teal); }
+  .stat-card.accent-pink .stat-num   { color: #c96b8a; }
+  .stat-card.accent-gold .stat-num   { color: var(--gold); }
+  .stat-card.accent-purple .stat-num { color: var(--purple); }
+
+  .freq-bars { display: flex; flex-direction: column; gap: 10px; }
+  .freq-row { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+  .freq-label { width: 110px; color: var(--slate); font-weight: 500; }
+  .freq-bar-outer { flex: 1; background: var(--border); border-radius: 99px; height: 8px; overflow: hidden; }
+  .freq-bar-inner { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--navy), var(--teal)); }
+  .freq-num { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); width: 24px; text-align: right; }
+
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 20px;
+    letter-spacing: 1px;
+    color: var(--navy);
+    margin-bottom: 14px;
+  }
+
+  /* ── ISSUES ── */
+  .issues-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .issues-table th {
+    background: var(--red);
+    color: rgba(255,255,255,0.9);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 11px 14px;
+    text-align: left;
+  }
+  .issues-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .issues-table tr:last-child td { border-bottom: none; }
+  .issues-table tr:hover td { background: #fdf5f5; }
+  .issue-type {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .it-mismatch  { background: #fef3c7; color: #92400e; }
+  .it-age       { background: #fee2e2; color: #991b1b; }
+  .it-utr       { background: #fee2e2; color: #991b1b; }
+  .it-gender    { background: #f3f4f6; color: #374151; }
+  .it-noday     { background: #ede9fe; color: #5b21b6; }
+  .it-format    { background: #fef9c3; color: #713f12; }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-state svg { margin-bottom: 16px; opacity: 0.4; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .header-inner { padding: 32px 20px 28px; }
+    .controls-inner { padding: 12px 20px; }
+    .tabs { padding: 16px 20px 0; overflow-x: auto; }
+    main { padding: 16px 20px 48px; }
+    .header-meta { gap: 20px; }
+    .meta-stat .num { font-size: 28px; }
+    table { font-size: 13px; }
+    td, th { padding: 10px 12px; }
+    .utr-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-bg-text">TTC</div>
+  <div class="header-inner">
+    <div class="header-tag">Legacy Youth Tennis & Education</div>
+    <h1>Session <span>3</span><br>Roster</h1>
+    <div class="header-meta">
+      <div class="meta-stat"><span class="num" id="stat-total">94</span><span class="lbl">Players</span></div>
+      <div class="meta-stat"><span class="num" id="stat-male">—</span><span class="lbl">Male</span></div>
+      <div class="meta-stat"><span class="num" id="stat-female">—</span><span class="lbl">Female</span></div>
+      <div class="meta-stat"><span class="num">4</span><span class="lbl">Days</span></div>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-inner">
+    <div class="search-wrap">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" id="search" placeholder="Search players…">
+    </div>
+    <div class="filter-group" id="day-filters">
+      <button class="filter-btn day-all active" data-day="all">All Days</button>
+      <button class="filter-btn day-mon" data-day="Monday">Mon</button>
+      <button class="filter-btn day-wed" data-day="Wednesday">Wed</button>
+      <button class="filter-btn day-fri" data-day="Friday">Fri</button>
+      <button class="filter-btn day-sat" data-day="Saturday">Sat</button>
+    </div>
+    <div class="filter-group" id="gender-filters">
+      <button class="filter-btn gen-all active" data-gender="all">All</button>
+      <button class="filter-btn gen-m" data-gender="Male">Male</button>
+      <button class="filter-btn gen-f" data-gender="Female">Female</button>
+    </div>
+    <select id="sort-select">
+      <option value="name-asc">Name A–Z</option>
+      <option value="name-desc">Name Z–A</option>
+      <option value="utr-desc" selected>UTR High–Low</option>
+      <option value="utr-asc">UTR Low–High</option>
+      <option value="age-asc">Age Young–Old</option>
+      <option value="age-desc">Age Old–Young</option>
+    </select>
+    <span class="result-count" id="result-count"></span>
+  </div>
+</div>
+
+<nav class="tabs">
+  <button class="tab-btn active" data-tab="roster">All Players</button>
+  <button class="tab-btn" data-tab="byDay">By Day</button>
+  <button class="tab-btn" data-tab="byGender">By Gender</button>
+  <button class="tab-btn" data-tab="dashboard">Dashboard</button>
+  <button class="tab-btn" data-tab="issues">Data Issues</button>
+</nav>
+
+<main>
+
+  <!-- TAB: ALL PLAYERS -->
+  <div class="tab-pane active" id="tab-roster">
+    <div class="table-wrap">
+      <table id="main-table">
+        <thead>
+          <tr>
+            <th data-col="name">Player Name</th>
+            <th data-col="age">Age</th>
+            <th data-col="gender">Gender</th>
+            <th data-col="utr">UTR</th>
+            <th data-col="days">Days Attending</th>
+            <th data-col="daycount"># Days</th>
+            <th data-col="location">Location</th>
+          </tr>
+        </thead>
+        <tbody id="roster-body"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="no-results" style="display:none">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/><path d="M8 11h6M11 8v6"/></svg>
+      <p>No players match your filters.</p>
+    </div>
+  </div>
+
+  <!-- TAB: BY DAY -->
+  <div class="tab-pane" id="tab-byDay">
+    <div class="day-grid" id="day-grid"></div>
+  </div>
+
+  <!-- TAB: BY GENDER -->
+  <div class="tab-pane" id="tab-byGender">
+    <div id="gender-sections"></div>
+  </div>
+
+  <!-- TAB: DASHBOARD -->
+  <div class="tab-pane" id="tab-dashboard">
+    <div class="stats-grid" id="stats-grid"></div>
+    <p class="section-title">Attendance Frequency</p>
+    <div class="table-wrap" style="padding:24px 28px;max-width:480px;margin-bottom:32px">
+      <div class="freq-bars" id="freq-bars"></div>
+    </div>
+    <p class="section-title">Day Enrollment</p>
+    <div class="table-wrap" style="padding:24px 28px;max-width:480px">
+      <div class="freq-bars" id="day-bars"></div>
+    </div>
+  </div>
+
+  <!-- TAB: ISSUES -->
+  <div class="tab-pane" id="tab-issues">
+    <div class="table-wrap">
+      <table class="issues-table" id="issues-table">
+        <thead>
+          <tr>
+            <th>Issue Type</th>
+            <th>Player</th>
+            <th>Source</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody id="issues-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const PLAYERS = [{"name": "Mansoor Abdul-hadi", "gender": "Male", "age": 13, "utr": 2.16, "days": ["Monday", "Friday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Alex Abend", "gender": "Male", "age": 13, "utr": 3.59, "days": ["Friday"], "location": "Philadelphia, PA"}, {"name": "Gulce Aktas", "gender": "Female", "age": 14, "utr": 3.91, "days": ["Friday"], "location": "Doylestown, PA"}, {"name": "Hunter Anton", "gender": "Male", "age": 16, "utr": 5.52, "days": ["Saturday"], "location": "Philadelphia, PA"}, {"name": "James Jr Ask", "gender": "Male", "age": 14, "utr": 3.08, "days": ["Saturday"], "location": "Bryn Mawr, PA"}, {"name": "Jax Bari", "gender": "Male", "age": 13, "utr": 4.5, "days": ["Friday"], "location": "Penn Valley, PA"}, {"name": "James Bharucha", "gender": "Male", "age": 13, "utr": 5.88, "days": ["Saturday"], "location": "Bala Cynwyd, PA"}, {"name": "Cormac Blake", "gender": "Male", "age": 10, "utr": 2.28, "days": ["Monday", "Wednesday"], "location": "Philadelphia, PA"}, {"name": "Lily Braca", "gender": "Female", "age": 17, "utr": 2.9, "days": ["Wednesday", "Saturday"], "location": "Reading, PA"}, {"name": "Elise Brill", "gender": "Female", "age": 13, "utr": 2.86, "days": ["Monday", "Friday"], "location": "Quakertown, PA"}, {"name": "Maya Brodsky", "gender": "Female", "age": 12, "utr": 3.99, "days": ["Wednesday", "Friday"], "location": "Philadelphia, PA"}, {"name": "Isabel Brotman", "gender": "Female", "age": 12, "utr": 2.38, "days": ["Monday", "Wednesday", "Friday"], "location": "Havertown, PA"}, {"name": "Rachel Bucurescu", "gender": "Female", "age": 16, "utr": 2.59, "days": ["Saturday"], "location": "Wynnewood, PA"}, {"name": "Aiden Cao", "gender": "Male", "age": 10, "utr": 3.1, "days": ["Friday"], "location": "Berwyn, PA"}, {"name": "Bradley Chen", "gender": "Male", "age": 15, "utr": 3.78, "days": ["Friday"], "location": "Merion Station, PA"}, {"name": "Neal Chendrimada", "gender": "Male", "age": 10, "utr": 3.34, "days": ["Wednesday"], "location": "Philadelphia, PA"}, {"name": "Sarah Chou", "gender": "Female", "age": 12, "utr": 3.86, "days": ["Monday"], "location": "Bryn Mawr, PA"}, {"name": "James Conlon", "gender": "Male", "age": 13, "utr": 3.94, "days": ["Friday"], "location": "Merion Station, PA"}, {"name": "Zachary Daniel", "gender": "Male", "age": 11, "utr": 4.21, "days": ["Monday", "Friday"], "location": "Phoenixville, PA"}, {"name": "Lucy Devore", "gender": "Female", "age": 15, "utr": 2.43, "days": ["Monday", "Wednesday"], "location": "Philadelphia, PA"}, {"name": "Nicole Dratch", "gender": "Female", "age": 12, "utr": 4.56, "days": ["Wednesday"], "location": "Exton, PA"}, {"name": "Sam Van Dyck", "gender": "Male", "age": 12, "utr": 2.24, "days": ["Wednesday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Pratik Fernandes", "gender": "Unknown", "age": 13, "utr": null, "days": [], "location": ""}, {"name": "Nolan Fugh", "gender": "Male", "age": 11, "utr": 4.81, "days": ["Monday", "Wednesday", "Friday"], "location": "Ambler, PA"}, {"name": "Jayanth Ganesan", "gender": "Male", "age": 14, "utr": 2.71, "days": ["Monday", "Wednesday", "Friday"], "location": "Philadelphia, PA"}, {"name": "Vivian Gooch", "gender": "Female", "age": 10, "utr": 2.15, "days": ["Monday", "Wednesday", "Friday"], "location": "Penn Valley, PA"}, {"name": "Arthur Grand-clement", "gender": "Male", "age": 12, "utr": 2.79, "days": ["Monday", "Wednesday"], "location": "Bala Cynwyd, PA"}, {"name": "Peter Gregorchuk", "gender": "Male", "age": 14, "utr": 4.52, "days": ["Friday", "Saturday"], "location": "Villanova, PA"}, {"name": "Theodore Grisham", "gender": "Male", "age": 15, "utr": 2.75, "days": ["Saturday"], "location": "Wynnewood, PA"}, {"name": "Rishi Gullapalli", "gender": "Male", "age": 12, "utr": 3.05, "days": ["Friday"], "location": "Mount Laurel Township, NJ"}, {"name": "Aryan Gupta", "gender": "Male", "age": 13, "utr": 4.24, "days": ["Wednesday"], "location": "Bryn Mawr, PA"}, {"name": "Anjani Gurthy", "gender": "Female", "age": 15, "utr": 2.2, "days": ["Saturday"], "location": "Chester Springs, PA"}, {"name": "Ar'Non Hill", "gender": "Male", "age": 11, "utr": 3.27, "days": ["Monday", "Wednesday", "Friday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Ingrid Homann", "gender": "Female", "age": null, "utr": 1.78, "days": ["Wednesday"], "location": "Mantua Township, NJ"}, {"name": "Claire Jackson", "gender": "Female", "age": 15, "utr": 2.07, "days": ["Saturday"], "location": "Walnut Creek, CA"}, {"name": "Ronya Jiang", "gender": "Female", "age": 11, "utr": 4.45, "days": ["Monday", "Wednesday", "Friday", "Saturday"], "location": "Bryn Mawr, PA"}, {"name": "Munashe Kachidza", "gender": "Male", "age": 15, "utr": 3.75, "days": ["Saturday"], "location": "Philadelphia, PA"}, {"name": "Sascha Karpowitz", "gender": "Male", "age": 16, "utr": 3.42, "days": ["Saturday"], "location": "Saint Paul, MN"}, {"name": "Vihaan Kaushik", "gender": "Male", "age": 13, "utr": 3.83, "days": ["Wednesday"], "location": "Philadelphia, PA"}, {"name": "Quill Keating", "gender": "Male", "age": 14, "utr": 2.36, "days": ["Wednesday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Kaan Kilic", "gender": "Male", "age": 13, "utr": 4.63, "days": ["Friday"], "location": "Blue Bell, PA"}, {"name": "Anisa Kim", "gender": "Female", "age": 16, "utr": 4.19, "days": ["Wednesday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Reena King", "gender": "Female", "age": 13, "utr": 2.04, "days": ["Monday", "Wednesday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Vihaan Kumar", "gender": "Male", "age": 11, "utr": 2.56, "days": ["Saturday"], "location": "Chester Springs, PA"}, {"name": "Isabella Lam", "gender": "Female", "age": 10, "utr": 3.38, "days": ["Monday", "Wednesday"], "location": "Philadelphia, PA"}, {"name": "Sydney Lancaster", "gender": "Female", "age": 17, "utr": 4.37, "days": ["Friday", "Saturday"], "location": "Wynnewood, PA"}, {"name": "Brandon Lau", "gender": "Male", "age": 14, "utr": 2.46, "days": ["Monday"], "location": "Penn Valley, PA"}, {"name": "Eliana Leorda", "gender": "Female", "age": 14, "utr": 2.44, "days": ["Friday"], "location": "North Wales, PA"}, {"name": "Ariel Li", "gender": "Female", "age": 10, "utr": 3.89, "days": ["Monday", "Wednesday", "Friday"], "location": "Bala Cynwyd, PA"}, {"name": "Jeremy Li", "gender": "Male", "age": 12, "utr": 3.37, "days": ["Friday"], "location": "Downingtown, PA"}, {"name": "Cheney Lin", "gender": "Male", "age": 14, "utr": 2.79, "days": ["Saturday"], "location": "Chesterbrook, PA"}, {"name": "Luna Liu", "gender": "Female", "age": 14, "utr": 3.22, "days": ["Monday"], "location": "Warrington, PA"}, {"name": "Yueyue Liu", "gender": "Female", "age": null, "utr": null, "days": ["Friday"], "location": "Wentworth Point, Australia"}, {"name": "Daniel Liu", "gender": "Unknown", "age": 14, "utr": null, "days": [], "location": ""}, {"name": "Marvin Liu", "gender": "Unknown", "age": 11, "utr": null, "days": [], "location": ""}, {"name": "Jingyi Lu", "gender": "Male", "age": 11, "utr": 4.33, "days": ["Monday", "Friday"], "location": "Wayne, PA"}, {"name": "Mitchell Luk", "gender": "Male", "age": 13, "utr": 4.3, "days": ["Monday", "Friday"], "location": "Philadelphia, PA"}, {"name": "Cameron Mcfall", "gender": "Male", "age": 12, "utr": 3.75, "days": ["Wednesday"], "location": "Wyndmoor, PA"}, {"name": "William Mcfall", "gender": "Male", "age": 10, "utr": 4.53, "days": ["Wednesday"], "location": "Wyndmoor, PA"}, {"name": "Beckett Mcilwain", "gender": "Male", "age": 13, "utr": 5.34, "days": ["Wednesday"], "location": "Bryn Mawr, PA"}, {"name": "Quinn Mckenna", "gender": "Female", "age": 10, "utr": 3.22, "days": ["Monday", "Wednesday", "Friday"], "location": "Philadelphia, PA"}, {"name": "Avaneesh Mestri", "gender": "Male", "age": 15, "utr": 4.08, "days": ["Saturday"], "location": "Chester Springs, PA"}, {"name": "Darsh Mishra", "gender": "Male", "age": 14, "utr": 2.95, "days": ["Saturday"], "location": "Devon, PA"}, {"name": "Ashmit Naik", "gender": "Male", "age": 13, "utr": 4.43, "days": ["Friday", "Saturday"], "location": "Wilmington, DE"}, {"name": "Bruno Palazzo", "gender": "Male", "age": 17, "utr": 4.94, "days": ["Saturday"], "location": "Narberth, PA"}, {"name": "Kaden Pan", "gender": "Male", "age": 15, "utr": 3.59, "days": ["Wednesday"], "location": "Philadelphia, PA"}, {"name": "Mila Panchev", "gender": "Female", "age": 10, "utr": 2.22, "days": ["Wednesday", "Saturday"], "location": "Philadelphia, PA"}, {"name": "Aakash Peketi", "gender": "Male", "age": 9, "utr": 3.77, "days": ["Wednesday"], "location": "Moorestown, NJ"}, {"name": "Krishna Prasad", "gender": "Male", "age": 11, "utr": 2.24, "days": ["Monday"], "location": "Haverford, PA"}, {"name": "Sophia Rao", "gender": "Female", "age": 15, "utr": 3.5, "days": ["Friday"], "location": "Wynnewood, PA"}, {"name": "Noah Rao", "gender": "Male", "age": 11, "utr": 4.19, "days": ["Saturday"], "location": "Newtown, PA"}, {"name": "Aya Ruggiero", "gender": "Female", "age": 12, "utr": 2.16, "days": ["Monday"], "location": "Philadelphia, PA"}, {"name": "Vidhu Sapra", "gender": "Male", "age": 13, "utr": 2.62, "days": ["Monday", "Wednesday"], "location": "Malvern, PA"}, {"name": "Rajat Sapra", "gender": "Male", "age": null, "utr": 2.72, "days": ["Friday"], "location": "Malvern, PA"}, {"name": "Brady Schwartz", "gender": "Male", "age": 15, "utr": 4.72, "days": ["Wednesday"], "location": "Lafayette Hill, PA"}, {"name": "Zara Vida Sinu", "gender": "Unknown", "age": 16, "utr": null, "days": [], "location": ""}, {"name": "Nasir Smith", "gender": "Male", "age": 12, "utr": 3.09, "days": ["Monday", "Wednesday"], "location": "Philadelphia, PA"}, {"name": "Zars Sonu", "gender": "Female", "age": null, "utr": 2.54, "days": ["Saturday"], "location": "Philadelphia, PA"}, {"name": "Katarina Stipanicic", "gender": "Female", "age": 12, "utr": 4.48, "days": ["Wednesday", "Friday"], "location": "Cherry Hill Township, NJ"}, {"name": "Leonarda Stipanicic", "gender": "Female", "age": 10, "utr": 2.43, "days": ["Friday"], "location": "Cherry Hill Township, NJ"}, {"name": "Andrew Sun", "gender": "Male", "age": 11, "utr": 2.1, "days": ["Monday", "Friday"], "location": "San Ramon, CA"}, {"name": "Emily Takefman", "gender": "Female", "age": 15, "utr": 3.26, "days": ["Monday", "Wednesday"], "location": "Wayne, PA"}, {"name": "Jeremy Tang", "gender": "Male", "age": 13, "utr": 4.46, "days": ["Monday", "Friday"], "location": "Dresher, PA"}, {"name": "Nathan Tao", "gender": "Male", "age": 14, "utr": 4.89, "days": ["Monday", "Friday"], "location": "Blue Bell, PA"}, {"name": "Lucas Tong", "gender": "Male", "age": 14, "utr": 3.26, "days": ["Saturday"], "location": "Wayne, PA"}, {"name": "Hitansh Vasani", "gender": "Male", "age": 14, "utr": 3.48, "days": ["Friday"], "location": "Royersford, PA"}, {"name": "Elaina Wang", "gender": "Female", "age": 15, "utr": 3.19, "days": ["Saturday"], "location": "Berwyn, PA"}, {"name": "Claire Wu", "gender": "Female", "age": 12, "utr": 2.66, "days": ["Monday", "Wednesday", "Friday"], "location": "Malvern, PA"}, {"name": "Alice Yang", "gender": "Female", "age": 12, "utr": 4.58, "days": ["Wednesday"], "location": "Wynnewood, PA"}, {"name": "Jeevith Yannam", "gender": "Male", "age": 10, "utr": 3.34, "days": ["Wednesday", "Friday"], "location": "Mount Laurel Township, NJ"}, {"name": "Simon Ye", "gender": "Male", "age": 11, "utr": 2.35, "days": ["Monday", "Saturday"], "location": "Wayne, PA"}, {"name": "Kai Zheng", "gender": "Male", "age": 11, "utr": 2.45, "days": ["Monday", "Saturday"], "location": "Merion Station, PA"}, {"name": "Cyndi Zhi", "gender": "Female", "age": 13, "utr": 3.32, "days": ["Wednesday", "Saturday"], "location": "Bala Cynwyd, PA"}, {"name": "William Zhi", "gender": "Male", "age": 12, "utr": 3.54, "days": ["Saturday"], "location": "Malvern, PA"}];
+
+const ISSUES = [
+  {type:"Name Mismatch / Flag", name:"Philip-Mitchell Luk  ↔  Mitchell Luk",   source:"Cross-sheet", detail:"Name difference: 'Philip-Mitchell Luk' (UTR) vs 'Mitchell Luk' (age sheet)"},
+  {type:"Name Mismatch / Flag", name:"Alexander Abend  ↔  Alex Abend",          source:"Cross-sheet", detail:"Name difference: 'Alexander Abend' (UTR) vs 'Alex Abend' (age sheet)"},
+  {type:"Name Mismatch / Flag", name:"James Ask  ↔  James Jr Ask",               source:"Cross-sheet", detail:"Name difference: 'James Ask' (UTR) vs 'James Jr Ask' (age sheet)"},
+  {type:"Name Mismatch / Flag", name:"Jax Bjorn Bari  ↔  Jax Bari",             source:"Cross-sheet", detail:"Name difference: 'Jax Bjorn Bari' (UTR) vs 'Jax Bari' (age sheet)"},
+  {type:"Name Mismatch / Flag", name:"Samuel Van Dyck  ↔  Sam Van Dyck",         source:"Cross-sheet", detail:"Name difference: 'Samuel Van Dyck' (UTR) vs 'Sam Van Dyck' (age sheet)"},
+  {type:"Name Mismatch / Flag", name:"Rishi G  ↔  Rishi Gullapalli",             source:"Cross-sheet", detail:"Uncertain match: 'Rishi G' (UTR) vs 'Rishi Gullapalli' (age sheet) — verify before merging"},
+  {type:"Missing Age",          name:"Ingrid Homann",   source:"Age Sheet",    detail:"Player in UTR doc but not in age spreadsheet — add age manually"},
+  {type:"Missing Age",          name:"Yueyue Liu",      source:"Age Sheet",    detail:"Player in UTR doc but not in age spreadsheet — add age manually"},
+  {type:"Missing Age",          name:"Rajat Sapra",     source:"Age Sheet",    detail:"Player in UTR doc but not in age spreadsheet — add age manually"},
+  {type:"Missing Age",          name:"Zars Sonu",       source:"Age Sheet",    detail:"Player in UTR doc but not in age spreadsheet — add age manually"},
+  {type:"Missing UTR",          name:"Yueyue Liu",      source:"UTR Doc",      detail:"No UTR rating in document — may be unrated/new player"},
+  {type:"Missing UTR",          name:"Pratik Fernandes",source:"UTR Doc",      detail:"No UTR rating — not in any day group either"},
+  {type:"Missing UTR",          name:"Daniel Liu",      source:"UTR Doc",      detail:"No UTR rating — not in any day group either"},
+  {type:"Missing UTR",          name:"Marvin Liu",      source:"UTR Doc",      detail:"No UTR rating — not in any day group either"},
+  {type:"Missing UTR",          name:"Zara Vida Sinu",  source:"UTR Doc",      detail:"No UTR rating — not in any day group either"},
+  {type:"Missing Gender",       name:"Pratik Fernandes",source:"Both",         detail:"Gender not available — fill in manually"},
+  {type:"Missing Gender",       name:"Daniel Liu",      source:"Both",         detail:"Gender not available — fill in manually"},
+  {type:"Missing Gender",       name:"Marvin Liu",      source:"Both",         detail:"Gender not available — fill in manually"},
+  {type:"Missing Gender",       name:"Zara Vida Sinu",  source:"Both",         detail:"Gender not available — fill in manually"},
+  {type:"No Day Assignment",    name:"Pratik Fernandes",source:"Age Sheet Only",detail:"In age sheet but absent from all UTR day groups — verify enrollment"},
+  {type:"No Day Assignment",    name:"Daniel Liu",      source:"Age Sheet Only",detail:"In age sheet but absent from all UTR day groups — verify enrollment"},
+  {type:"No Day Assignment",    name:"Marvin Liu",      source:"Age Sheet Only",detail:"In age sheet but absent from all UTR day groups — verify enrollment"},
+  {type:"No Day Assignment",    name:"Zara Vida Sinu",  source:"Age Sheet Only",detail:"In age sheet but absent from all UTR day groups — verify enrollment"},
+  {type:"Formatting Issue",     name:"Alice YANG",      source:"Age Sheet",    detail:'Last name all-caps — standardized to "Alice Yang"'},
+  {type:"Formatting Issue",     name:"VIHAAN KUMAR",    source:"Age Sheet",    detail:'Full name all-caps — standardized to "Vihaan Kumar"'},
+  {type:"Formatting Issue",     name:"Marvin liu",      source:"Age Sheet",    detail:'Last name lowercase — standardized to "Marvin Liu"'},
+  {type:"Formatting Issue",     name:"Ar\'non Hill",    source:"Age Sheet",    detail:"Inconsistent apostrophe capitalization — standardized to \"Ar'Non Hill\""},
+];
+
+// ── State ──────────────────────────────────────────────────────────
+let activeDay = 'all', activeGender = 'all', searchVal = '', sortKey = 'utr-desc';
+let tableSortCol = null, tableSortDir = 1;
+
+const DAY_TAG = {Monday:'tag-mon',Wednesday:'tag-wed',Friday:'tag-fri',Saturday:'tag-sat'};
+const ISSUE_CLASS = {
+  'Name Mismatch / Flag':'it-mismatch','Missing Age':'it-age','Missing UTR':'it-utr',
+  'Missing Gender':'it-gender','No Day Assignment':'it-noday','Formatting Issue':'it-format'
+};
+
+function utrPct(utr) { return utr ? Math.min(100, (utr / 7) * 100) : 0; }
+
+function dayTags(days) {
+  return days.map(d => `<span class="day-tag ${DAY_TAG[d]}">${d.slice(0,3)}</span>`).join('');
+}
+
+function genderBadge(g) {
+  if (g==='Male')    return `<span class="badge badge-m">M</span>`;
+  if (g==='Female')  return `<span class="badge badge-f">F</span>`;
+  return `<span class="badge badge-unk">?</span>`;
+}
+
+// ── Filtering & Sorting ────────────────────────────────────────────
+function getFiltered() {
+  return PLAYERS.filter(p => {
+    if (activeDay !== 'all' && !p.days.includes(activeDay)) return false;
+    if (activeGender !== 'all' && p.gender !== activeGender) return false;
+    if (searchVal) {
+      const q = searchVal.toLowerCase();
+      if (!p.name.toLowerCase().includes(q) && !p.location.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function getSorted(players) {
+  return [...players].sort((a, b) => {
+    const [col, dir] = sortKey.split('-');
+    const d = dir === 'asc' ? 1 : -1;
+    if (col === 'name')  return d * a.name.localeCompare(b.name);
+    if (col === 'utr')   return d * ((a.utr||0) - (b.utr||0));
+    if (col === 'age')   return d * ((a.age||0) - (b.age||0));
+    return 0;
+  });
+}
+
+// ── Render roster ──────────────────────────────────────────────────
+function renderRoster() {
+  const filtered = getSorted(getFiltered());
+  const tbody = document.getElementById('roster-body');
+  document.getElementById('result-count').textContent = `${filtered.length} of ${PLAYERS.length}`;
+  document.getElementById('no-results').style.display = filtered.length ? 'none' : 'block';
+  document.querySelector('.table-wrap').style.display = filtered.length ? '' : 'none';
+
+  tbody.innerHTML = filtered.map(p => `
+    <tr>
+      <td class="td-name">${p.name}</td>
+      <td class="td-num" style="text-align:center">${p.age ?? '—'}</td>
+      <td style="text-align:center">${genderBadge(p.gender)}</td>
+      <td>
+        ${p.utr ? `<div class="utr-bar-wrap">
+          <span class="td-utr">${p.utr.toFixed(2)}</span>
+          <div class="utr-bar"><div class="utr-bar-fill" style="width:${utrPct(p.utr)}%"></div></div>
+        </div>` : `<span class="no-utr">—</span>`}
+      </td>
+      <td>${p.days.length ? dayTags(p.days) : '<span class="no-utr">—</span>'}</td>
+      <td class="td-num" style="text-align:center">${p.days.length}</td>
+      <td style="color:var(--muted);font-size:13px">${p.location || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Render By Day ──────────────────────────────────────────────────
+function renderByDay() {
+  const days = ['Monday','Wednesday','Friday','Saturday'];
+  const hdrClass = {Monday:'hdr-mon',Wednesday:'hdr-wed',Friday:'hdr-fri',Saturday:'hdr-sat'};
+  const grid = document.getElementById('day-grid');
+  grid.innerHTML = days.map(day => {
+    const dp = [...PLAYERS.filter(p => p.days.includes(day))]
+      .sort((a,b) => (b.utr||0)-(a.utr||0));
+    return `<div class="day-card">
+      <div class="day-card-header ${hdrClass[day]}">
+        <h3>${day}</h3>
+        <span class="count">${dp.length} players</span>
+      </div>
+      <div class="day-player-list">
+        ${dp.map(p => `<div class="day-player-row">
+          <span class="day-player-name">${p.name}</span>
+          <span class="day-player-utr">${p.utr ? p.utr.toFixed(2) : '—'}</span>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Render By Gender ───────────────────────────────────────────────
+function renderByGender() {
+  const groups = [
+    {key:'Male',   label:'Male',   cls:'male'},
+    {key:'Female', label:'Female', cls:'female'},
+    {key:'Unknown',label:'Unknown / Not Provided', cls:'unk'},
+  ];
+  const container = document.getElementById('gender-sections');
+  container.innerHTML = groups.map(({key, label, cls}) => {
+    const gp = [...PLAYERS.filter(p => p.gender === key)]
+      .sort((a,b) => (b.utr||0)-(a.utr||0));
+    if (!gp.length) return '';
+    return `<div class="gender-section">
+      <div class="gender-header">
+        <h2 class="${cls}">${label}</h2>
+        <span class="gender-count">${gp.length} players</span>
+      </div>
+      <div class="table-wrap">
+        <table style="width:100%;border-collapse:collapse;font-size:14px">
+          <thead><tr>
+            <th style="background:var(--navy);color:rgba(255,255,255,.8);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 16px;text-align:left">#</th>
+            <th style="background:var(--navy);color:rgba(255,255,255,.8);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 16px;text-align:left">Player</th>
+            <th style="background:var(--navy);color:rgba(255,255,255,.8);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 16px;text-align:center">Age</th>
+            <th style="background:var(--navy);color:rgba(255,255,255,.8);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 16px;text-align:left">UTR</th>
+            <th style="background:var(--navy);color:rgba(255,255,255,.8);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;padding:11px 16px;text-align:left">Days</th>
+          </tr></thead>
+          <tbody>
+            ${gp.map((p,i) => `<tr style="background:${i%2===0?'#fff':'#fafaf8'}">
+              <td style="padding:10px 16px;border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);text-align:center">${i+1}</td>
+              <td style="padding:10px 16px;border-bottom:1px solid var(--border);font-weight:600;color:var(--navy)">${p.name}</td>
+              <td style="padding:10px 16px;border-bottom:1px solid var(--border);text-align:center;font-family:'DM Mono',monospace;font-size:13px">${p.age ?? '—'}</td>
+              <td style="padding:10px 16px;border-bottom:1px solid var(--border)">
+                ${p.utr ? `<div class="utr-bar-wrap"><span class="td-utr">${p.utr.toFixed(2)}</span><div class="utr-bar"><div class="utr-bar-fill" style="width:${utrPct(p.utr)}%"></div></div></div>` : '<span class="no-utr">—</span>'}
+              </td>
+              <td style="padding:10px 16px;border-bottom:1px solid var(--border)">${p.days.length ? dayTags(p.days) : '<span class="no-utr">—</span>'}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Render Dashboard ───────────────────────────────────────────────
+function renderDashboard() {
+  const male = PLAYERS.filter(p=>p.gender==='Male').length;
+  const female = PLAYERS.filter(p=>p.gender==='Female').length;
+  const withUTR = PLAYERS.filter(p=>p.utr).length;
+  const maxUTR = Math.max(...PLAYERS.filter(p=>p.utr).map(p=>p.utr));
+  document.getElementById('stat-male').textContent = male;
+  document.getElementById('stat-female').textContent = female;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${PLAYERS.length}</div><div class="stat-label">Total Players</div></div>
+    <div class="stat-card accent-teal"><div class="stat-num">${male}</div><div class="stat-label">Male</div></div>
+    <div class="stat-card accent-pink"><div class="stat-num">${female}</div><div class="stat-label">Female</div></div>
+    <div class="stat-card accent-gold"><div class="stat-num">${withUTR}</div><div class="stat-label">Have UTR Rating</div></div>
+    <div class="stat-card accent-purple"><div class="stat-num">${maxUTR.toFixed(2)}</div><div class="stat-label">Highest UTR</div></div>
+  `;
+
+  const freqCounts = [4,3,2,1,0].map(n => ({n, count: PLAYERS.filter(p=>p.days.length===n).length}));
+  const maxFreq = Math.max(...freqCounts.map(f=>f.count));
+  document.getElementById('freq-bars').innerHTML = freqCounts.map(({n,count}) => `
+    <div class="freq-row">
+      <span class="freq-label">${n === 0 ? 'Unassigned' : n + ' day' + (n!==1?'s':'') + '/week'}</span>
+      <div class="freq-bar-outer"><div class="freq-bar-inner" style="width:${(count/maxFreq)*100}%"></div></div>
+      <span class="freq-num">${count}</span>
+    </div>
+  `).join('');
+
+  const days = ['Monday','Wednesday','Friday','Saturday'];
+  const dayCounts = days.map(d => ({d, count: PLAYERS.filter(p=>p.days.includes(d)).length}));
+  const maxDay = Math.max(...dayCounts.map(x=>x.count));
+  document.getElementById('day-bars').innerHTML = dayCounts.map(({d, count}) => `
+    <div class="freq-row">
+      <span class="freq-label">${d}</span>
+      <div class="freq-bar-outer"><div class="freq-bar-inner" style="width:${(count/maxDay)*100}%"></div></div>
+      <span class="freq-num">${count}</span>
+    </div>
+  `).join('');
+}
+
+// ── Render Issues ──────────────────────────────────────────────────
+function renderIssues() {
+  document.getElementById('issues-body').innerHTML = ISSUES.map(iss => `
+    <tr>
+      <td><span class="issue-type ${ISSUE_CLASS[iss.type] || ''}">${iss.type}</span></td>
+      <td style="font-weight:500">${iss.name}</td>
+      <td style="color:var(--muted);font-size:12px">${iss.source}</td>
+      <td style="font-size:13px;color:var(--slate)">${iss.detail}</td>
+    </tr>
+  `).join('');
+}
+
+// ── Tabs ───────────────────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Filter buttons ─────────────────────────────────────────────────
+document.querySelectorAll('#day-filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#day-filters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeDay = btn.dataset.day;
+    renderRoster();
+  });
+});
+document.querySelectorAll('#gender-filters .filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#gender-filters .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeGender = btn.dataset.gender;
+    renderRoster();
+  });
+});
+
+// ── Search ─────────────────────────────────────────────────────────
+document.getElementById('search').addEventListener('input', e => {
+  searchVal = e.target.value.trim();
+  renderRoster();
+});
+
+// ── Sort ───────────────────────────────────────────────────────────
+document.getElementById('sort-select').addEventListener('change', e => {
+  sortKey = e.target.value;
+  renderRoster();
+});
+
+// ── Init ───────────────────────────────────────────────────────────
+renderRoster();
+renderByDay();
+renderByGender();
+renderDashboard();
+renderIssues();
+</script>
+</body>
+</html>
